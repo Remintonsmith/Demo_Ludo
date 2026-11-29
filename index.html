@@ -4,52 +4,109 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0F2E52">
-<title>Racha Diaria</title>
+<title>Ludo</title>
 <link rel="icon" href="logo-icono.png">
+<link rel="apple-touch-icon" href="logo-icono.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<canvas id="fx"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
 <main class="app">
   <header class="top">
-    <div class="brand" aria-label="LUDO"><img class="brand-icon" src="logo-icono.png" alt=""><img class="brand-word" src="logo-texto.png" alt="LUDO"></div>
+    <div class="brand"><img class="brand-icon" src="logo-icono.png" alt=""><img class="brand-word" src="logo-texto.png" alt="LUDO"></div>
     <div class="stats">
-      <div class="stat streak" id="streakChip" title="Racha de días completos">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5-1.5 5-1.5 7.5A2.5 2.5 0 0 0 13 12c1.6 0 2.5-1.3 2.3-3 2.4 1.7 3.7 4.3 3.7 7a7 7 0 0 1-14 0c0-4.6 4-7 7-14z"/></svg>
+      <div class="stat streak" id="streakChip" title="Racha de días perfectos">
+        <svg class="fire" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c1 3.5-1.5 5-1.5 7.5A2.5 2.5 0 0 0 13 12c1.6 0 2.5-1.3 2.3-3 2.4 1.7 3.7 4.3 3.7 7a7 7 0 0 1-14 0c0-4.6 4-7 7-14z"/></svg>
+        <svg class="ice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.6l3.7-.6-1.3-3.5M20.4 13.4l-3.7.6 1.3 3.5M3.6 13.4l3.7.6-1.3 3.5M20.4 10.6l-3.7-.6 1.3-3.5"/></svg>
         <span id="streak">0</span>
       </div>
       <div class="stat xp" id="xpChip" title="Puntos de experiencia">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
         <span id="xp">0</span>
       </div>
     </div>
   </header>
-  <div class="day"><small id="dayLabel">Día 1</small><strong id="dateLabel">Hoy</strong></div>
 
-  <section class="progress" aria-live="polite">
-    <div class="progress-head"><span>Progreso de hoy</span><b id="pct">0/0</b></div>
-    <div class="bar"><i id="barFill"></i></div>
-    <div class="msg" id="msg"></div>
+  <!-- Vista: Hoy -->
+  <section class="view" id="viewHoy" aria-label="Hoy">
+    <div class="day">
+      <small id="dateLabel">Hoy</small>
+      <div class="clockline">
+        <strong id="clock">--:--</strong>
+        <span id="dayLeft"></span>
+      </div>
+      <span class="simbadge" id="simBadge" hidden>Hora simulada</span>
+    </div>
+
+    <section class="freeze" id="freezeBanner" aria-live="polite" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5M3.6 10.6l3.7-.6-1.3-3.5M20.4 13.4l-3.7.6 1.3 3.5M3.6 13.4l3.7.6-1.3 3.5M20.4 10.6l-3.7-.6 1.3-3.5"/></svg>
+      <div><b id="freezeTitle">Racha congelada</b><span id="freezeText"></span></div>
+    </section>
+
+    <section class="progress" aria-live="polite">
+      <div class="progress-head"><span>Progreso de hoy</span><b id="pct">0/0</b></div>
+      <div class="bar"><i class="fill-ok" id="fillOk"></i><i class="fill-bad" id="fillBad"></i></div>
+      <div class="msg" id="msg"></div>
+    </section>
+
+    <ul class="list" id="list"></ul>
+
+    <form class="add" id="addForm" autocomplete="off" novalidate>
+      <label class="field">
+        <span>Nuevo hábito</span>
+        <input id="newHabit" maxlength="40" placeholder="p. ej. Estirar 10 min">
+      </label>
+      <div class="add-row">
+        <label class="field">
+          <span>Hora límite <em>(opcional)</em></span>
+          <input id="newTime" type="time">
+        </label>
+        <button class="btn" type="submit">Añadir</button>
+      </div>
+      <p class="hint" id="hint" hidden></p>
+      <p class="help">Sin hora límite, el hábito vale hasta las 00:00.</p>
+    </form>
+
+    <details class="tools" id="tools">
+      <summary>Herramientas de demo</summary>
+      <p>Adelanta el reloj de la app para enseñar qué pasa cuando se acaba el tiempo.</p>
+      <div class="tool-grid">
+        <button class="btn soft" type="button" data-tool="hour">+1 hora</button>
+        <button class="btn soft" type="button" data-tool="late">Ir a las 23:59</button>
+        <button class="btn soft" type="button" data-tool="midnight">Pasar al día siguiente</button>
+        <button class="btn soft danger" type="button" data-tool="reset" id="resetBtn">Reiniciar demo</button>
+      </div>
+    </details>
   </section>
 
-  <ul class="list" id="list"></ul>
-
-  <form class="add" id="addForm" autocomplete="off">
-    <input id="newHabit" maxlength="40" placeholder="Nuevo hábito, p. ej. Estirar 10 min" aria-label="Nuevo hábito">
-    <button class="btn" type="submit">Añadir</button>
-  </form>
-  <div class="hint" id="hint" hidden>Escribe un nombre para el hábito.</div>
-
-  <button class="btn ghost" id="nextDay" type="button">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-    Pasar al día siguiente
-  </button>
-  <p class="demo-note">Simulación para la demo: cierra el día y revisa qué quedó sin hacer.</p>
+  <!-- Vista: Ranking -->
+  <section class="view" id="viewRanking" aria-label="Ranking" hidden>
+    <div class="league" id="league"></div>
+    <div class="seg" role="group" aria-label="Ordenar ranking por">
+      <button type="button" data-sort="streak" aria-pressed="true">Racha</button>
+      <button type="button" data-sort="xp" aria-pressed="false">XP</button>
+    </div>
+    <ol class="rank" id="rank"></ol>
+    <p class="demo-note">Ranking simulado, sin servidor: el resto de usuarios avanza cada vez que cambia el día.</p>
+  </section>
 </main>
 
-<div class="toast" id="toast" role="status"></div>
+<nav class="tabbar" aria-label="Secciones">
+  <button type="button" data-tab="hoy" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+    Hoy
+  </button>
+  <button type="button" data-tab="ranking">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7"/></svg>
+    Ranking
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script src="app.js"></script>
 </body>
 </html>
